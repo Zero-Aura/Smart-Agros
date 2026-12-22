@@ -26,4 +26,4 @@ A location-aware web application built to help farmers, agronomists, and agricul
 2. **Microclimate differences:** Steep valleys and ridges in Nepal's Hills and Mountains can experience local rain and temperature swings that coarse weather grids smooth out.
 3. **Offline and API fallback:** When external weather or soil endpoints time out during demos or low-connectivity use, the app serves labeled regional sample records so the workflow remains testable.
 # Quick links
-[Live Demo] · [Local Setup] · [API Endpoints]
+[Live Demo](
