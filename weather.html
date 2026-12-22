@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#176B45">
+  <title>Weather & climate — SmartAgros</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="pages.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="site-header-inner">
+    <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true">♧</span><span><strong>SmartAgros</strong><small data-en="Growing with better information" data-ne="राम्रो जानकारीसँग खेती">Growing with better information</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html" data-en="Home" data-ne="गृहपृष्ठ">Home</a><a href="field.html" data-en="Field" data-ne="खेत">Field</a>
+      <a href="soil.html" data-en="Soil" data-ne="माटो">Soil</a><a href="weather.html" aria-current="page" data-en="Weather" data-ne="मौसम">Weather</a>
+      <a href="crop-advice.html" data-en="Crop advice" data-ne="बाली सल्लाह">Crop advice</a><a href="irrigation.html" data-en="Irrigation" data-ne="सिँचाइ">Irrigation</a>
+    </nav>
+    <div class="site-actions"><a class="site-account" href="login.html" data-account-link data-en="Sign in" data-ne="लगइन">Sign in</a><button class="site-language" type="button" data-language>नेपाली</button></div>
+  </div></header>
+  <main class="site-main">
+    <div class="page-heading"><p class="eyebrow" data-en="Forecasts for Nepal's terrain" data-ne="नेपालको भूगोलअनुसार पूर्वानुमान">Forecasts for Nepal's terrain</p><h1 data-en="Plan around the weather" data-ne="मौसमअनुसार योजना बनाउनुहोस्">Plan around the weather</h1><p class="lead" data-en="Review a location-specific 7-day forecast alongside historical climate context. A forecast is not a disaster warning; check official notices for your district." data-ne="स्थानअनुसार ७ दिनको पूर्वानुमान र ऐतिहासिक जलवायु सन्दर्भ हेर्नुहोस्। पूर्वानुमान विपद् चेतावनी होइन; आफ्नो जिल्लाका आधिकारिक सूचना हेर्नुहोस्।">Review a location-specific 7-day forecast alongside historical climate context. A forecast is not a disaster warning; check official notices for your district.</p></div>
+    <section class="card" aria-labelledby="weather-location-title">
+      <div class="card-head"><div><h2 id="weather-location-title" data-en="Choose a location" data-ne="स्थान छान्नुहोस्">Choose a location</h2><p data-en="Use GPS, place search, or coordinates inside Nepal." data-ne="GPS, ठाउँ खोजी वा नेपालभित्रका निर्देशाङ्क प्रयोग गर्नुहोस्।">Use GPS, place search, or coordinates inside Nepal.</p></div></div>
+      <div class="location-controls">
+        <label class="site-label"><span data-en="Latitude" data-ne="अक्षांश">Latitude</span><input id="latitude" type="number" step="0.0001" min="26.3" max="30.5" placeholder="27.7"></label>
+        <label class="site-label"><span data-en="Longitude" data-ne="देशान्तर">Longitude</span><input id="longitude" type="number" step="0.0001" min="80" max="88.25" placeholder="84.4"></label>
+        <button class="button-secondary" type="button" data-use-gps data-en="Use GPS" data-ne="GPS">Use GPS</button>
+        <button class="button-primary" type="button" data-load-weather data-en="Get weather" data-ne="मौसम हेर्नुहोस्">Get weather</button>
+      </div>
+      <div class="place-search"><input type="search" data-place-query placeholder="Search a place in Nepal" aria-label="Search a place in Nepal" data-placeholder-en="Search a place in Nepal" data-placeholder-ne="नेपालको ठाउँ खोज्नुहोस्" data-aria-en="Search a place in Nepal" data-aria-ne="नेपालको ठाउँ खोज्नुहोस्"><button class="button-secondary" type="button" data-place-search data-en="Search" data-ne="खोज्नुहोस्">Search</button></div>
+      <div class="place-results" data-place-results></div><p class="notice" data-location-status role="status" aria-live="polite"></p>
+    </section>
+    <section class="card" aria-labelledby="forecast-title">
+      <div class="card-head"><div><h2 id="forecast-title" data-en="Current conditions & 7-day forecast" data-ne="अहिलेको अवस्था र ७ दिनको पूर्वानुमान">Current conditions & 7-day forecast</h2><p data-en="Forecast availability can vary by location and provider." data-ne="स्थान र सेवा प्रदायकअनुसार पूर्वानुमान उपलब्धता फरक हुन सक्छ।">Forecast availability can vary by location and provider.</p></div><button class="button-quiet" type="button" data-retry-weather data-en="Retry" data-ne="फेरि प्रयास">Retry</button></div>
+      <div id="weather-status" class="notice" role="status" aria-live="polite"></div>
+      <div id="weather-current" class="empty-state" data-en="Choose a location to load the forecast." data-ne="पूर्वानुमान हेर्न स्थान छान्नुहोस्।">Choose a location to load the forecast.</div>
+      <div class="table-wrap"><table class="forecast-table" id="forecast-table"></table></div>
+      <p id="weather-source" class="source-line"></p>
+    </section>
+    <section class="card" aria-labelledby="climate-title">
+      <div class="card-head"><div><h2 id="climate-title" data-en="Seasonal climate context" data-ne="मौसमी जलवायु सन्दर्भ">Seasonal climate context</h2><p data-en="Historical averages help with planning but do not predict a future harvest date." data-ne="ऐतिहासिक औसतले योजना बनाउन मद्दत गर्छ, तर भविष्यको कटानी मितिको मौसम बताउँदैन।">Historical averages help with planning but do not predict a future harvest date.</p></div></div>
+      <div id="climate-result" class="empty-state" data-en="Climate information will appear after a location is selected." data-ne="स्थान छानेपछि जलवायु जानकारी देखिन्छ।">Climate information will appear after a location is selected.</div>
+      <p id="climate-source" class="source-line"></p>
+    </section>
+    <section class="card" aria-labelledby="preparedness-title">
+      <div class="card-head"><div><h2 id="preparedness-title" data-en="Weather preparedness" data-ne="मौसमको तयारी">Weather preparedness</h2><p data-en="General preparedness steps only—these are not live alerts or location-specific warnings." data-ne="यी सामान्य तयारीका उपाय मात्र हुन्—प्रत्यक्ष चेतावनी वा स्थानविशेष सूचना होइनन्।">General preparedness steps only—these are not live alerts or location-specific warnings.</p></div></div>
+      <ul>
+        <li data-en="Before heavy rain, clear field drains and keep seed, fertilizer and harvested produce above likely flood levels." data-ne="ठूलो वर्षाअघि खेतका नाली सफा गर्नुहोस् र बीउ, मल तथा काटेको बाली सम्भावित बाढीको सतहभन्दा माथि राख्नुहोस्।">Before heavy rain, clear field drains and keep seed, fertilizer and harvested produce above likely flood levels.</li>
+        <li data-en="On steep land, maintain contour vegetation and avoid disturbing saturated slopes; move away if cracks, slumps or sudden water flows appear." data-ne="भिरालो जमिनमा समोच्च वनस्पति कायम राख्नुहोस् र भिजेको भिर नचलाउनुहोस्; चिरा, पहिरो वा अचानक पानी बगेमा सुरक्षित ठाउँ जानुहोस्।">On steep land, maintain contour vegetation and avoid disturbing saturated slopes; move away if cracks, slumps or sudden water flows appear.</li>
+        <li data-en="During strong wind or hail risk, secure temporary covers and postpone pesticide spraying until conditions are safe." data-ne="हावा वा असिनाको जोखिममा अस्थायी छाना सुरक्षित गर्नुहोस् र अवस्था सुरक्षित नभएसम्म विषादी नछर्नुहोस्।">During strong wind or hail risk, secure temporary covers and postpone pesticide spraying until conditions are safe.</li>
+        <li data-en="Follow Nepal's Department of Hydrology and Meteorology, local government and official disaster-management notices for current warnings." data-ne="हालका चेतावनीका लागि जल तथा मौसम विज्ञान विभाग, स्थानीय सरकार र आधिकारिक विपद् व्यवस्थापन सूचना हेर्नुहोस्।">Follow Nepal's Department of Hydrology and Meteorology, local government and official disaster-management notices for current warnings.</li>
+      </ul>
+      <p class="source-line"><a class="inline-link" href="https://www.dhm.gov.np/" target="_blank" rel="noopener noreferrer">Department of Hydrology and Meteorology (DHM)</a> · <a class="inline-link" href="https://bipadportal.gov.np/" target="_blank" rel="noopener noreferrer">BIPAD Portal</a></p>
+    </section>
+  </main>
+  <footer class="site-footer"><p><strong>SmartAgros</strong> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://api.met.no/" target="_blank" rel="noopener noreferrer">MET Norway</a> · <a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA POWER</a></p><p data-en="Forecasts and gridded historical data are estimates. Local topography and microclimates can differ." data-ne="पूर्वानुमान र ग्रिडमा आधारित ऐतिहासिक तथ्याङ्क अनुमान हुन्। स्थानीय भूआकृति र सूक्ष्म जलवायु फरक हुन सक्छ।">Forecasts and gridded historical data are estimates. Local topography and microclimates can differ.</p></footer>
+</body>
+</html>
