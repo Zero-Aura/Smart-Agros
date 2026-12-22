@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#176B45">
+  <title>Crop advice — SmartAgros</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+  <script src="crops.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="pages.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="site-header-inner">
+    <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true">♧</span><span><strong>SmartAgros</strong><small data-en="Growing with better information" data-ne="राम्रो जानकारीसँग खेती">Growing with better information</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html" data-en="Home" data-ne="गृहपृष्ठ">Home</a><a href="field.html" data-en="Field" data-ne="खेत">Field</a>
+      <a href="soil.html" data-en="Soil" data-ne="माटो">Soil</a><a href="weather.html" data-en="Weather" data-ne="मौसम">Weather</a>
+      <a href="crop-advice.html" aria-current="page" data-en="Crop advice" data-ne="बाली सल्लाह">Crop advice</a><a href="irrigation.html" data-en="Irrigation" data-ne="सिँचाइ">Irrigation</a>
+    </nav>
+    <div class="site-actions"><a class="site-account" href="login.html" data-account-link data-en="Sign in" data-ne="लगइन">Sign in</a><button class="site-language" type="button" data-language>नेपाली</button></div>
+  </div></header>
+  <main class="site-main">
+    <div class="page-heading"><p class="eyebrow" data-en="Evidence-based crop planning" data-ne="तथ्यमा आधारित बाली योजना">Evidence-based crop planning</p><h1 data-en="Match crops to your place" data-ne="आफ्नो स्थानअनुसार बाली छान्नुहोस्">Match crops to your place</h1><p class="lead" data-en="Compare crop ranges with available mapped soil, climate normals and elevation. Results are screening guidance, not a guarantee of yield." data-ne="उपलब्ध नक्साङ्कित माटो, जलवायु औसत र उचाइसँग बालीको सीमा तुलना गर्नुहोस्। यो प्रारम्भिक सल्लाह हो, उत्पादनको ग्यारेन्टी होइन।">Compare crop ranges with available mapped soil, climate normals and elevation. Results are screening guidance, not a guarantee of yield.</p></div>
+    <section class="card" aria-labelledby="crop-location-title">
+      <div class="card-head"><div><h2 id="crop-location-title" data-en="Field location and crop" data-ne="खेतको स्थान र बाली">Field location and crop</h2><p data-en="Use one of your saved fields or choose a location below." data-ne="सुरक्षित खेत छान्नुहोस् वा तल स्थान छान्नुहोस्।">Use one of your saved fields or choose a location below.</p></div></div>
+      <label class="site-label"><span data-en="Saved field (optional)" data-ne="सुरक्षित खेत (ऐच्छिक)">Saved field (optional)</span><select data-field-select><option value="" data-en="Choose saved field…" data-ne="सुरक्षित खेत छान्नुहोस्…">Choose saved field…</option></select></label>
+      <div class="location-controls" style="margin-top:12px">
+        <label class="site-label"><span data-en="Latitude" data-ne="अक्षांश">Latitude</span><input id="latitude" type="number" step="0.0001" min="26.3" max="30.5" placeholder="27.7"></label>
+        <label class="site-label"><span data-en="Longitude" data-ne="देशान्तर">Longitude</span><input id="longitude" type="number" step="0.0001" min="80" max="88.25" placeholder="84.4"></label>
+        <button class="button-secondary" type="button" data-use-gps data-en="Use GPS" data-ne="GPS">Use GPS</button>
+        <button class="button-primary" type="button" data-load-crops data-en="Analyze crops" data-ne="बाली विश्लेषण">Analyze crops</button>
+      </div>
+      <div class="place-search"><input type="search" data-place-query placeholder="Search a place in Nepal" aria-label="Search a place in Nepal" data-placeholder-en="Search a place in Nepal" data-placeholder-ne="नेपालको ठाउँ खोज्नुहोस्" data-aria-en="Search a place in Nepal" data-aria-ne="नेपालको ठाउँ खोज्नुहोस्"><button class="button-secondary" type="button" data-place-search data-en="Search" data-ne="खोज्नुहोस्">Search</button></div>
+      <div class="place-results" data-place-results></div><p class="notice" data-location-status role="status" aria-live="polite"></p>
+      <div class="form-row"><label class="site-label"><span data-en="Crop to check" data-ne="जाँच्ने बाली">Crop to check</span><select id="crop-choice"></select></label><label class="site-label"><span data-en="Planting date (optional)" data-ne="रोपाइँ मिति (ऐच्छिक)">Planting date (optional)</span><input id="planting-date" type="date"></label></div>
+      <label class="inline-check"><input id="crop-water-available" type="checkbox"><span data-en="Reliable irrigation water is available" data-ne="भरपर्दो सिँचाइ पानी उपलब्ध छ">Reliable irrigation water is available</span></label>
+    </section>
+    <section class="card" aria-labelledby="recommendation-title">
+      <div class="card-head"><div><h2 id="recommendation-title" data-en="Best-matched crops" data-ne="सबैभन्दा मिल्ने बाली">Best-matched crops</h2><p data-en="Crop score reflects the weakest available match factor; it is not a yield prediction." data-ne="बालीको अंक उपलब्ध पक्षमध्ये सबैभन्दा कमजोर मेलमा आधारित छ; उत्पादनको भविष्यवाणी होइन।">Crop score reflects the weakest available match factor; it is not a yield prediction.</p></div><button type="button" class="button-quiet" data-retry-crops data-en="Retry" data-ne="फेरि प्रयास">Retry</button></div>
+      <div id="crop-status" class="notice" role="status" aria-live="polite"></div>
+      <div id="crop-results" class="empty-state" data-en="Choose a field location and analyze crops to see a source-based comparison." data-ne="स्रोतमा आधारित तुलना हेर्न खेतको स्थान छानी बाली विश्लेषण गर्नुहोस्।">Choose a field location and analyze crops to see a source-based comparison.</div>
+      <p id="crop-source" class="source-line"></p>
+    </section>
+    <section class="card" aria-labelledby="preservation-title">
+      <div class="card-head"><div><h2 id="preservation-title" data-en="After-harvest care" data-ne="कटानीपछिको हेरचाह">After-harvest care</h2><p data-en="General handling guidance, not a crop-specific storage prescription." data-ne="सामान्य हेरचाह सल्लाह, बालीविशेष भण्डारण निर्देशन होइन।">General handling guidance, not a crop-specific storage prescription.</p></div></div>
+      <div id="preservation-advice" class="empty-state" data-en="Select a crop to see general handling reminders." data-ne="सामान्य हेरचाहका कुरा हेर्न बाली छान्नुहोस्।">Select a crop to see general handling reminders.</div>
+      <p class="source-line"><a class="inline-link" href="https://www.fao.org/4/au186e/au186e.pdf" target="_blank" rel="noopener noreferrer">FAO post-harvest handling guidance</a> · <span data-en="Ask a local agriculture office for crop- and variety-specific storage details." data-ne="बाली र जातअनुसारको भण्डारण जानकारीका लागि स्थानीय कृषि कार्यालयमा सोध्नुहोस्।">Ask a local agriculture office for crop- and variety-specific storage details.</span></p>
+    </section>
+  </main>
+  <footer class="site-footer"><p><strong>SmartAgros</strong> · <a href="https://github.com/OpenCLIM/ecocrop" target="_blank" rel="noopener noreferrer">FAO EcoCrop data copy (OpenCLIM)</a> · <span data-en="Seasonal sowing windows are approximate Nepal guidance." data-ne="नेपालका रोपाइँ समय अनुमानित मार्गदर्शन हुन्।">Seasonal sowing windows are approximate Nepal guidance.</span></p><p data-en="Results may omit local varieties, slope, drainage, pest pressure, markets and farmer-specific management. Confirm locally." data-ne="नतिजामा स्थानीय जात, भिरालोपन, निकास, किरा, बजार र किसानको व्यवस्थापन समावेश नहुन सक्छ। स्थानीय रूपमा पुष्टि गर्नुहोस्।">Results may omit local varieties, slope, drainage, pest pressure, markets and farmer-specific management. Confirm locally.</p></footer>
+</body>
+</html>
