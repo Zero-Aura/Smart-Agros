@@ -4,7 +4,7 @@ const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:null};
 /* NARC Digital Soil Map response -> numbers. The API spells silt "slit". */
 function parseSoil(j){
   if(!j||typeof j!=="object")return null;
-  const s={ph:num(j.ph),om:num(j.organic_matter),n:num(j.total_nitrogen),p:num(j.p2o5),k:num(j.potassium),
+  const s={ph:num(j.ph),om:num(j.organic_matter),soc:num(j.organic_carbon_gkg),n:num(j.total_nitrogen),p:num(j.p2o5),k:num(j.potassium),
     b:num(j.boron),zn:num(j.zinc),sand:num(j.sand),silt:num(j.slit??j.silt),clay:num(j.clay),
     parent:j.parentsoil||null,district:j.district||null,palika:j.palika||null,province:j.province||null};
   if(!(s.ph>2&&s.ph<11)||s.sand===null||s.clay===null||s.sand+s.clay<=0||s.sand+s.clay>101)return null;
@@ -63,7 +63,8 @@ function season(crop,elev,clim){
   const months=Array.from({length:len},(_,i)=>(start-1+i)%12);
   const rows=months.map(i=>clim[i]);
   const avg=k=>rows.reduce((s,r)=>s+r[k],0)/rows.length;
-  return{start,len,months,t:avg("t"),rh:avg("rh"),rain:rows.reduce((s,r)=>s+r.rain,0),coldest:Math.min(...rows.map(r=>r.coldest))};
+  const cold=rows.map(r=>r.coldest).filter(Number.isFinite);
+  return{start,len,months,t:avg("t"),rh:avg("rh"),rain:rows.reduce((s,r)=>s+r.rain,0),coldest:cold.length?Math.min(...cold):null};
 }
 function assess(crop,soil,clim,elev,irrigated){
   const s=season(crop,elev,clim),f=[];
@@ -78,7 +79,7 @@ function assess(crop,soil,clim,elev,irrigated){
   const worst=Math.min(...f.map(x=>x.score));
   const mean=f.reduce((a,x)=>a+x.score,0)/f.length;
   return{crop,season:s,factors:f,score:worst,mean,verdict:worst>=75?"good":worst>=50?"care":"no",
-    frost:!crop.perennial&&s.coldest<2};
+    frost:!crop.perennial&&Number.isFinite(s.coldest)&&s.coldest<2};
 }
 const rank=(crops,soil,clim,elev,irr)=>crops.map(c=>assess(c,soil,clim,elev,irr)).sort((a,b)=>b.score-a.score||b.mean-a.mean);
 /* FAO-56 style daily root-zone water balance.
@@ -86,7 +87,7 @@ const rank=(crops,soil,clim,elev,irr)=>crops.map(c=>assess(c,soil,clim,elev,irr)
    opts: {stage:0..3, last:"YYYY-MM-DD"|null, feel:""|"dry"|"moist"|"wet", theta:number|null} */
 const effRain=r=>r<2?0:0.8*r;
 function irrigation(crop,soil,days,today,o){
-  if(!crop.kc)return null;
+  if(!crop.kc||soil.om===null||soil.om===undefined)return null;
   const{fc,wp}=water(soil.sand,soil.clay,soil.om);
   const zr=o.stage===0?Math.min(0.3,crop.zr):o.stage===1?(crop.zr+Math.min(0.3,crop.zr))/2:crop.zr;
   const kc=[crop.kc[0],(crop.kc[0]+crop.kc[1])/2,crop.kc[1],crop.kc[2]][o.stage];
