@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#176B45">
+  <title>Soil by location — SmartAgros</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="pages.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="site-header-inner">
+    <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true">♧</span><span><strong>SmartAgros</strong><small data-en="Growing with better information" data-ne="राम्रो जानकारीसँग खेती">Growing with better information</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html" data-en="Home" data-ne="गृहपृष्ठ">Home</a><a href="field.html" data-en="Field" data-ne="खेत">Field</a>
+      <a href="soil.html" aria-current="page" data-en="Soil" data-ne="माटो">Soil</a><a href="weather.html" data-en="Weather" data-ne="मौसम">Weather</a>
+      <a href="crop-advice.html" data-en="Crop advice" data-ne="बाली सल्लाह">Crop advice</a><a href="irrigation.html" data-en="Irrigation" data-ne="सिँचाइ">Irrigation</a>
+    </nav>
+    <div class="site-actions"><a class="site-account" href="login.html" data-account-link data-en="Sign in" data-ne="लगइन">Sign in</a><button class="site-language" type="button" data-language>नेपाली</button></div>
+  </div></header>
+  <main class="site-main">
+    <div class="page-heading"><p class="eyebrow" data-en="Location-based soil profile" data-ne="स्थानअनुसार माटोको विवरण">Location-based soil profile</p><h1 data-en="Understand the soil beneath your field" data-ne="आफ्नो खेतको माटो बुझ्नुहोस्">Understand the soil beneath your field</h1><p class="lead" data-en="Check mapped soil information for a point anywhere in Nepal. Map estimates are not a substitute for a laboratory test of your own field." data-ne="नेपालको जुनसुकै स्थानको नक्सामा आधारित माटोको जानकारी हेर्नुहोस्। नक्साको अनुमान तपाईंको खेतको प्रयोगशाला जाँच होइन।">Check mapped soil information for a point anywhere in Nepal. Map estimates are not a substitute for a laboratory test of your own field.</p></div>
+    <section class="card" aria-labelledby="soil-location-title">
+      <div class="card-head"><div><h2 id="soil-location-title" data-en="Choose a location" data-ne="स्थान छान्नुहोस्">Choose a location</h2><p data-en="Search a Nepal place, use GPS, or enter coordinates." data-ne="नेपालको ठाउँ खोज्नुहोस्, GPS प्रयोग गर्नुहोस् वा निर्देशाङ्क लेख्नुहोस्।">Search a Nepal place, use GPS, or enter coordinates.</p></div></div>
+      <div class="location-controls">
+        <label class="site-label"><span data-en="Latitude" data-ne="अक्षांश">Latitude</span><input id="latitude" type="number" step="0.0001" min="26.3" max="30.5" placeholder="27.7"></label>
+        <label class="site-label"><span data-en="Longitude" data-ne="देशान्तर">Longitude</span><input id="longitude" type="number" step="0.0001" min="80" max="88.25" placeholder="84.4"></label>
+        <button class="button-secondary" type="button" data-use-gps data-en="Use GPS" data-ne="GPS">Use GPS</button>
+        <button class="button-primary" type="button" data-load-soil data-en="Check soil" data-ne="माटो हेर्नुहोस्">Check soil</button>
+      </div>
+      <div class="place-search"><input type="search" data-place-query placeholder="Search a place in Nepal" aria-label="Search a place in Nepal" data-placeholder-en="Search a place in Nepal" data-placeholder-ne="नेपालको ठाउँ खोज्नुहोस्" data-aria-en="Search a place in Nepal" data-aria-ne="नेपालको ठाउँ खोज्नुहोस्"><button class="button-secondary" type="button" data-place-search data-en="Search" data-ne="खोज्नुहोस्">Search</button></div>
+      <div class="place-results" data-place-results></div>
+      <p class="notice" data-location-status role="status" aria-live="polite"></p>
+    </section>
+    <section class="card" aria-labelledby="soil-results-title">
+      <div class="card-head"><div><h2 id="soil-results-title" data-en="Soil health report" data-ne="माटोको स्वास्थ्य प्रतिवेदन">Soil health report</h2><p data-en="Source-attributed values only; unavailable properties remain blank." data-ne="स्रोतसहितका मान मात्र; उपलब्ध नभएका गुण खाली नै रहन्छन्।">Source-attributed values only; unavailable properties remain blank.</p></div></div>
+      <div id="soil-status" class="notice" role="status" aria-live="polite"></div>
+      <div id="soil-result" class="empty-state" data-en="Choose a point in Nepal and check soil to load its mapped profile." data-ne="नक्सामा आधारित माटोको विवरण हेर्न नेपालभित्रको स्थान छानी माटो जाँच्नुहोस्।">Choose a point in Nepal and check soil to load its mapped profile.</div>
+      <p class="source-line" id="soil-source"></p>
+    </section>
+    <section class="card" aria-labelledby="manual-test-title">
+      <div class="card-head"><div><h2 id="manual-test-title" data-en="Have a recent soil-test report?" data-ne="हालैको माटो जाँच रिपोर्ट छ?">Have a recent soil-test report?</h2><p data-en="Enter the reported values to compare them with mapped information. Leave unknown values blank; no missing value is filled in." data-ne="नक्साको जानकारीसँग तुलना गर्न रिपोर्टका मान लेख्नुहोस्। थाहा नभएका मान खाली छोड्नुहोस्; कुनै अनुमान गरिँदैन।">Enter the reported values to compare them with mapped information. Leave unknown values blank; no missing value is filled in.</p></div></div>
+      <div class="form-grid">
+        <label class="site-label">pH<input type="number" id="manual-ph" min="2" max="11" step="0.1"></label>
+        <label class="site-label"><span data-en="Nitrogen (%)" data-ne="नाइट्रोजन (%)">Nitrogen (%)</span><input type="number" id="manual-n" min="0" step="any"></label>
+        <label class="site-label"><span data-en="Phosphorus (P₂O₅, kg/ha)" data-ne="फस्फोरस (P₂O₅, कि.ग्रा./हे.)">Phosphorus (P₂O₅, kg/ha)</span><input type="number" id="manual-p" min="0" step="any"></label>
+        <label class="site-label"><span data-en="Potassium (K₂O, kg/ha)" data-ne="पोटास (K₂O, कि.ग्रा./हे.)">Potassium (K₂O, kg/ha)</span><input type="number" id="manual-k" min="0" step="any"></label>
+        <label class="site-label"><span data-en="Organic matter (%)" data-ne="प्राङ्गारिक पदार्थ (%)">Organic matter (%)</span><input type="number" id="manual-om" min="0" step="any"></label>
+        <label class="site-label"><span data-en="Soil organic carbon (g/kg)" data-ne="माटोको प्राङ्गारिक कार्बन (ग्रा./कि.ग्रा.)">Soil organic carbon (g/kg)</span><input type="number" id="manual-soc" min="0" step="any"></label>
+        <label class="site-label"><span data-en="Sand (%)" data-ne="बालुवा (%)">Sand (%)</span><input type="number" id="manual-sand" min="0" max="100" step="any"></label>
+        <label class="site-label"><span data-en="Clay (%)" data-ne="चिम्टे माटो (%)">Clay (%)</span><input type="number" id="manual-clay" min="0" max="100" step="any"></label>
+      </div>
+      <div class="form-row"><button type="button" class="button-secondary" data-compare-soil data-en="Show report values" data-ne="रिपोर्टका मान देखाउनुहोस्">Show report values</button></div>
+      <div id="manual-result" class="empty-state hidden" aria-live="polite"></div>
+      <p class="source-line" data-en="Manual values are labelled as farmer-entered data; they are not saved to an account or presented as map measurements." data-ne="हातैले लेखिएका मान किसानले दिएको तथ्यका रूपमा चिनाइन्छन्; खातामा सुरक्षित गरिँदैन वा नक्साको मापन भनिँदैन।">Manual values are labelled as farmer-entered data; they are not saved to an account or presented as map measurements.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><p><strong>SmartAgros</strong> · <span data-en="Sources:" data-ne="स्रोत:">Sources:</span> <a href="https://soil.narc.gov.np/" target="_blank" rel="noopener noreferrer">NARC Digital Soil Map</a> · <a href="https://www.isric.org/explore/soilgrids" target="_blank" rel="noopener noreferrer">ISRIC SoilGrids</a></p><p data-en="Soil maps are modelled estimates and may not represent a particular plot. Confirm fertilizer and amendment plans with a soil laboratory or local agriculture office." data-ne="माटोका नक्सा मोडेल अनुमान हुन् र कुनै खास खेतको अवस्था नदेखाउन सक्छन्। मल र माटो सुधार योजना प्रयोगशाला वा स्थानीय कृषि कार्यालयसँग पुष्टि गर्नुहोस्।">Soil maps are modelled estimates and may not represent a particular plot. Confirm fertilizer and amendment plans with a soil laboratory or local agriculture office.</p></footer>
+</body>
+</html>
