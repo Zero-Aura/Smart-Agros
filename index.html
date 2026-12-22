@@ -3,327 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#174c35">
-  <meta name="description" content="Field-specific soil, crop, weather and irrigation guidance for farmers in Nepal, based on NARC and Open-Meteo data.">
-  <title>Kheti Sathi — Field insights for Nepal</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #1d3026;
-      --muted: #68796e;
-      --green: #216447;
-      --green-dark: #174c35;
-      --green-soft: #e9f2e8;
-      --lime: #d4e89a;
-      --paper: #f5f7f1;
-      --card: #fff;
-      --line: #e4eae1;
-      --good: #247447;
-      --care: #a36512;
-      --no: #b24335;
-      --shadow: 0 14px 38px rgba(27, 59, 41, .07);
+  <meta name="theme-color" content="#176B45">
+  <meta name="description" content="Nepal-focused soil, weather, crop and irrigation guidance from trusted agricultural and environmental data sources.">
+  <title>SmartAgros — Know your land</title>
+  <script>
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("splash") === "shown") {
+      url.searchParams.delete("splash");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      try { sessionStorage.setItem("smartagrosSplashShown", "true"); } catch {}
+    } else {
+      try {
+        if (sessionStorage.getItem("smartagrosSplashShown") !== "true") {
+          window.location.replace("splash.html");
+        }
+      } catch {
+        window.location.replace("splash.html");
+      }
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    button, select, input { font: inherit; }
-    button, select, input[type="number"], input[type="date"], input[type="text"] {
-      min-height: 44px;
-      border: 1px solid #dce5da;
-      border-radius: 10px;
-      background: #fff;
-      color: var(--ink);
-      padding: 9px 12px;
-    }
-    button { cursor: pointer; }
-    button:focus-visible, select:focus-visible, input:focus-visible {
-      outline: 3px solid rgba(95, 151, 97, .35);
-      outline-offset: 2px;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: var(--green-dark);
-      color: #fff;
-      border-bottom: 1px solid rgba(255,255,255,.1);
-    }
-    .topbar-inner, main, footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-    .topbar-inner {
-      min-height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-mark {
-      width: 42px; height: 42px; display: grid; place-items: center;
-      border-radius: 13px; background: var(--lime); color: var(--green-dark);
-    }
-    .brand-mark svg { width: 25px; height: 25px; }
-    .brand-name { font-size: 1.08rem; font-weight: 750; letter-spacing: -.02em; }
-    .brand-sub { display: block; color: #d5e3d7; font-size: .74rem; font-weight: 450; }
-    .header-actions { display: flex; align-items: center; gap: 13px; }
-    .data-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      color: #e2eee3; font-size: .78rem; white-space: nowrap;
-    }
-    .data-dot { width: 8px; height: 8px; background: #a9d66d; border-radius: 50%; box-shadow: 0 0 0 4px rgba(169,214,109,.13); }
-    #lang { min-height: 38px; padding: 6px 12px; border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.1); color: #fff; }
-    main { padding: 30px 0 28px; }
-    .intro {
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      display: flex; justify-content: space-between; align-items: end; gap: 30px;
-      min-height: 230px;
-      padding: 34px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 22px;
-      background: linear-gradient(112deg, #174c35 0%, #216447 58%, #357451 100%);
-      box-shadow: 0 18px 44px rgba(27, 59, 41, .13);
-      color: #fff;
-    }
-    .intro::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      right: -70px;
-      bottom: -230px;
-      width: 510px;
-      height: 440px;
-      border: 1px solid rgba(229, 241, 206, .16);
-      border-radius: 50%;
-      box-shadow: 0 0 0 38px rgba(229, 241, 206, .045), 0 0 0 78px rgba(229, 241, 206, .035), 0 0 0 120px rgba(229, 241, 206, .025);
-      pointer-events: none;
-    }
-    .eyebrow { margin: 0 0 8px; color: var(--lime); text-transform: uppercase; letter-spacing: .11em; font-size: .72rem; font-weight: 800; }
-    .intro h1 { margin: 0; max-width: 670px; font-size: clamp(2rem, 4vw, 3.15rem); line-height: 1.08; letter-spacing: -.055em; }
-    .intro-copy { max-width: 610px; margin: 13px 0 0; color: #e0ebe2; font-size: 1rem; }
-    .intro-note {
-      flex: 0 0 auto; display: flex; align-items: center; gap: 10px; max-width: 240px;
-      padding: 12px 15px; border: 1px solid rgba(255,255,255,.22); border-radius: 14px;
-      background: rgba(255,255,255,.1); color: #f1f6ed; font-size: .8rem;
-      backdrop-filter: blur(8px);
-    }
-    .intro-note svg { width: 22px; height: 22px; flex: 0 0 auto; }
-    section.panel {
-      margin: 0 0 18px; padding: 23px; border: 1px solid var(--line);
-      border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
-    }
-    .section-head { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 17px; }
-    .step {
-      flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
-      border-radius: 11px; background: var(--green-soft); color: var(--green);
-      font-size: .77rem; font-weight: 800;
-    }
-    h2 { margin: 0; color: var(--ink); font-size: 1.12rem; line-height: 1.35; letter-spacing: -.02em; }
-    .section-sub { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 12px 0; }
-    label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: .78rem; font-weight: 600; }
-    label input, label select { min-width: 150px; }
-    label.check { flex-direction: row; align-items: center; gap: 9px; color: var(--ink); font-size: .88rem; font-weight: 550; }
-    label.check input { min-width: 0; width: 17px; height: 17px; flex: 0 0 17px; accent-color: var(--green); }
-    .primary, #find, #gps {
-      border-color: var(--green); background: var(--green); color: #fff; font-weight: 700;
-      transition: background .15s ease, transform .15s ease;
-    }
-    .primary:hover, #find:hover, #gps:hover { background: var(--green-dark); transform: translateY(-1px); }
-    #gps { background: #fff; color: var(--green); }
-    #gps:hover { background: var(--green-soft); }
-    #q { width: min(100%, 275px); }
-    #hits { min-height: 0; }
-    #hits button { min-height: 38px; color: var(--green); font-size: .82rem; }
-    .map-wrap { position: relative; padding: 7px; border: 1px solid var(--line); border-radius: 14px; background: #f4f6f1; }
-    #map { height: 330px; border-radius: 9px; background: #e8ede4; }
-    .map-caption { margin: 8px 5px 1px; color: var(--muted); font-size: .75rem; }
-    .coords { margin-top: 14px; }
-    .coords label input { width: 145px; }
-    .field-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 5px; }
-    .field-options .row { margin: 0; }
-    button:disabled { cursor: wait; opacity: .72; transform: none !important; }
-    #go[aria-busy="true"]::before {
-      content: "";
-      display: inline-block;
-      width: 13px;
-      height: 13px;
-      margin-right: 9px;
-      vertical-align: -2px;
-      border: 2px solid currentColor;
-      border-right-color: transparent;
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    #status { min-height: 1.5em; margin: 10px 0 0; color: var(--muted); font-size: .86rem; }
-    .err { color: var(--no) !important; }
-    #out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
-    #out[hidden] { display: none; }
-    #out section { min-width: 0; }
-    #out section:first-child, #out section:nth-child(2) { grid-column: span 1; }
-    #out section:nth-child(n+3) { grid-column: 1 / -1; }
-    #out .section-head { margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
-    .tile { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcf9; }
-    .tile b { display: block; margin: 5px 0 1px; color: var(--ink); font-size: 1.22rem; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; }
-    .tile small { display: block; color: var(--muted); font-size: .75rem; }
-    .tile small:first-child { font-weight: 650; }
-    .good { color: var(--good) !important; }
-    .care { color: var(--care) !important; }
-    .no { color: var(--no) !important; }
-    details { border-bottom: 1px solid var(--line); padding: 11px 2px; }
-    summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 650; }
-    summary::marker { color: var(--green); }
-    details[open] > summary { margin-bottom: 8px; }
-    .verdict { margin: 10px 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
-    .note { color: var(--muted); font-size: .82rem; }
-    .harvest-outlook {
-      margin: 14px 0;
-      padding: 13px 15px;
-      border: 1px solid #dce8d4;
-      border-left: 4px solid var(--green);
-      border-radius: 12px;
-      background: #f7faf5;
-    }
-    .harvest-outlook > b { color: var(--green-dark); }
-    .harvest-outlook p { margin: 6px 0 0; }
-    .harvest-rain { font-size: .94rem; }
-    #out p { overflow-wrap: anywhere; }
-    #out ul { padding-left: 22px; }
-    #out li { margin: 5px 0; }
-    #out h3 { margin: 17px 0 5px; font-size: .95rem; }
-    .crop-select { margin: 0 0 4px; }
-    .crop-select select { min-width: 230px; }
-    footer { padding: 2px 0 30px; color: var(--muted); font-size: .8rem; }
-    footer p { margin: 7px 0; }
-    a { color: var(--green); }
-    @media (max-width: 720px) {
-      .topbar-inner, main, footer { width: min(100% - 28px, 1120px); }
-      .topbar-inner { min-height: 66px; }
-      .data-pill { display: none; }
-      main { padding-top: 19px; }
-      .intro { display: block; min-height: 0; padding: 24px; border-radius: 17px; }
-      .intro::after { right: -240px; bottom: -260px; }
-      .intro-note { max-width: none; width: fit-content; margin-top: 16px; }
-      section.panel { padding: 17px; border-radius: 15px; }
-      #out { display: block; }
-      #map { height: 290px; }
-      .field-options { align-items: flex-start; }
-      .field-options .row { width: 100%; }
-      .field-options .primary { width: 100%; }
-    }
-    @media (max-width: 430px) {
-      .brand-sub { font-size: .67rem; }
-      .brand-mark { width: 38px; height: 38px; }
-      .header-actions { gap: 0; }
-      .row > label { flex: 1 1 130px; }
-      .row > label input, .row > label select { width: 100%; min-width: 0; }
-      #q { width: 100%; }
-      .row > button { flex: 1 1 auto; }
-      #gps, #find { flex: 0 0 auto; }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  </style>
+  </script>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 20V11m0 3c-5.2 0-7.5-2.8-7.5-7.5C9.2 6.5 12 8.8 12 14Zm0-2c0-4.6 2.5-7 7.5-7-.1 4.6-2.4 7-7.5 7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </div>
-        <div class="brand-name">खेती साथी <span class="brand-sub" data-i="Kheti Sathi · Field insights for Nepal|खेती साथी · नेपालका लागि खेत जानकारी"></span></div>
-      </div>
-      <div class="header-actions">
-        <span class="data-pill"><i class="data-dot"></i><span data-i="NARC soil · Open-Meteo weather|NARC माटो · Open-Meteo मौसम"></span></span>
-        <button id="lang" type="button">नेपाली</button>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html" aria-label="SmartAgros home">
+        <span class="site-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 20V11m0 3c-5.2 0-7.5-2.8-7.5-7.5C9.2 6.5 12 8.8 12 14Zm0-2c0-4.6 2.5-7 7.5-7-.1 4.6-2.4 7-7.5 7ZM6 20h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span><strong>SmartAgros</strong><small data-en="Growing with better information" data-ne="राम्रो जानकारीसँग खेती">Growing with better information</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html" aria-current="page" data-en="Home" data-ne="गृहपृष्ठ">Home</a>
+        <a href="field.html" data-en="Field" data-ne="खेत">Field</a>
+        <a href="soil.html" data-en="Soil" data-ne="माटो">Soil</a>
+        <a href="weather.html" data-en="Weather" data-ne="मौसम">Weather</a>
+        <a href="crop-advice.html" data-en="Crop advice" data-ne="बाली सल्लाह">Crop advice</a>
+        <a href="irrigation.html" data-en="Irrigation" data-ne="सिँचाइ">Irrigation</a>
+      </nav>
+      <div class="site-actions">
+        <a class="site-account" href="login.html" data-account-link data-en="Sign in" data-ne="लगइन">Sign in</a>
+        <button class="site-language" type="button" data-language>नेपाली</button>
       </div>
     </div>
   </header>
-
-  <main>
-    <div class="intro">
-      <div>
-        <p class="eyebrow" data-i="Field decisions, grounded in data|तथ्यमा आधारित खेतीका निर्णय"></p>
-        <h1 data-i="Know your land. Grow with confidence.|आफ्नो माटो चिन्नुहोस्। ढुक्कसँग खेती गर्नुहोस्।"></h1>
-        <p class="intro-copy" data-i="Explore soil health, local growing conditions and water needs for a field anywhere in Nepal.|नेपालको जुनसुकै ठाउँको खेतका लागि माटोको स्वास्थ्य, खेतीको अवस्था र सिँचाइ आवश्यकता हेर्नुहोस्।"></p>
-      </div>
-      <div class="intro-note">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.7"/></svg>
-        <span data-i="Local estimates. Practical guidance.|स्थानीय अनुमान। उपयोगी सुझाव।"></span>
-      </div>
-    </div>
-
-    <section class="panel" aria-labelledby="field-title">
-      <div class="section-head">
-        <span class="step" aria-hidden="true">01</span>
-        <div>
-          <h2 id="field-title" data-i="Choose your field|आफ्नो खेत छान्नुहोस्"></h2>
-          <p class="section-sub" data-i="Search a place, use GPS, or tap your field on the map.|ठाउँ खोज्नुहोस्, GPS प्रयोग गर्नुहोस्, वा नक्सामा आफ्नो खेत थिच्नुहोस्।"></p>
+  <main class="site-main home-main">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-copy">
+        <p class="home-kicker"><span class="home-kicker-dot" aria-hidden="true"></span><span data-en="Practical farm planning for Nepal" data-ne="नेपालका लागि उपयोगी खेती योजना">Practical farm planning for Nepal</span></p>
+        <h1 id="home-title" data-en="Grow with a clearer picture of your field." data-ne="आफ्नो खेतको अवस्था बुझेर ढुक्कसँग खेती गर्नुहोस्।">Grow with a clearer picture of your field.</h1>
+        <p class="home-lead" data-en="Check mapped soil, a 7-day forecast, crop suitability and irrigation guidance for the place you farm." data-ne="खेती गर्ने स्थानको नक्सामा आधारित माटो, ७ दिनको पूर्वानुमान, बाली उपयुक्तता र सिँचाइ सल्लाह हेर्नुहोस्।">Check mapped soil, a 7-day forecast, crop suitability and irrigation guidance for the place you farm.</p>
+        <div class="home-actions">
+          <a class="button-primary" href="field.html" data-en="Analyze my field" data-ne="मेरो खेत विश्लेषण गर्नुहोस्">Analyze my field</a>
+          <a class="button-secondary" href="#home-steps" data-en="See how it works" data-ne="कसरी काम गर्छ हेर्नुहोस्">See how it works</a>
         </div>
+        <p class="home-account-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Explore without an account. Sign in only when you want to save your fields." data-ne="खाता नबनाई हेर्नुहोस्। खेत सुरक्षित गर्न चाहँदा मात्र लगइन गर्नुहोस्।">Explore without an account. Sign in only when you want to save your fields.</span></p>
       </div>
-      <div class="row">
-        <button id="gps" type="button" data-i="Use my location|मेरो स्थान प्रयोग गर्नुहोस्"></button>
-        <label><span data-i="Search a place in Nepal|नेपालको ठाउँ खोज्नुहोस्"></span><input id="q" type="text" placeholder="Bharatpur" autocomplete="off"></label>
-        <button id="find" type="button" data-i="Search|खोज्नुहोस्"></button>
+      <div class="home-visual" aria-hidden="true">
+        <svg class="home-landscape" viewBox="0 0 620 430" fill="none">
+          <circle cx="493" cy="91" r="36" fill="#F3D789"/>
+          <path d="m19 255 113-106 76 66 94-124 104 115 75-70 120 102v192H19V255Z" fill="#BFD5B7"/>
+          <path d="m19 255 113-106 76 66 94-124 104 115 75-70 120 102" stroke="#F9FCF7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 314c102-51 188-23 291-76 99-51 191-49 289-21M20 350c106-47 187-25 299-72 100-42 188-46 281-24M20 389c106-43 194-24 307-66 100-37 183-42 273-25" stroke="#F9FCF7" stroke-opacity=".86" stroke-width="5" stroke-linecap="round"/>
+          <path d="M0 303c99-51 195-27 300-80 104-53 205-49 320-22v229H0V303Z" fill="#739C70"/>
+          <path d="M0 337c103-48 198-23 308-74 108-49 205-42 312-18M0 374c109-43 201-23 315-69 107-43 201-40 305-19M0 412c114-39 208-22 323-63 102-36 195-35 297-19" stroke="#D7E7C9" stroke-width="4" stroke-linecap="round"/>
+          <path d="M459 336v-53m0 24c-25 0-37-14-37-37 24 1 37 12 37 37Zm0-16c0-23 13-35 37-35 0 23-13 35-37 35Z" stroke="#F4F7E9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M440 338h38" stroke="#F4F7E9" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="home-plan-card">
+          <div class="home-plan-heading"><span class="home-plan-mark" aria-hidden="true">01</span><div><strong data-en="A simple place to start" data-ne="सुरु गर्न सजिलो बाटो">A simple place to start</strong><small data-en="Three clear steps" data-ne="तीन सजिला चरण">Three clear steps</small></div></div>
+          <div class="home-plan-row"><span>1</span><b data-en="Choose a field" data-ne="खेत छान्नुहोस्">Choose a field</b><small data-en="Location" data-ne="स्थान">Location</small></div>
+          <div class="home-plan-row"><span>2</span><b data-en="Check the evidence" data-ne="उपलब्ध तथ्य हेर्नुहोस्">Check the evidence</b><small data-en="Soil + weather" data-ne="माटो + मौसम">Soil + weather</small></div>
+          <div class="home-plan-row"><span>3</span><b data-en="Plan your next step" data-ne="अर्को कदम योजना गर्नुहोस्">Plan your next step</b><small data-en="Crop + water" data-ne="बाली + पानी">Crop + water</small></div>
+        </div>
+        <span class="home-visual-label" data-en="Made for Nepal's varied landscapes" data-ne="नेपालका विविध भूभागका लागि">Made for Nepal's varied landscapes</span>
       </div>
-      <div id="hits" class="row" aria-live="polite"></div>
-      <div class="map-wrap">
-        <div id="map" role="application" aria-labelledby="field-title" aria-describedby="map-caption"></div>
-        <p class="map-caption" id="map-caption" data-i="Tap the map to set your field location.|खेतको स्थान राख्न नक्सामा थिच्नुहोस्।"></p>
-      </div>
-      <div class="row coords">
-        <label><span data-i="Latitude|अक्षांश"></span><input id="lat" type="number" step="0.0001" value="27.6766"></label>
-        <label><span data-i="Longitude|देशान्तर"></span><input id="lon" type="number" step="0.0001" value="84.4322"></label>
-      </div>
-      <div class="field-options">
-        <label class="check"><input type="checkbox" id="irr" checked><span data-i="I can irrigate this field|यो खेतमा सिँचाइ गर्न सक्छु"></span></label>
-        <div class="row"><button class="primary" id="go" type="button" data-i="Analyse this field|यो खेत विश्लेषण गर्नुहोस्"></button></div>
-      </div>
-      <p id="status" role="status" aria-live="polite"></p>
     </section>
 
-    <div id="out" hidden>
-      <section class="panel">
-        <div class="section-head"><span class="step" aria-hidden="true">02</span><div><h2 data-i="Soil health|माटोको स्वास्थ्य"></h2><p class="section-sub" data-i="Mapped soil properties and field moisture estimates.|नक्सामा आधारित माटोका गुण र चिस्यानको अनुमान।"></p></div></div>
-        <div id="soil"></div>
-      </section>
-      <section class="panel">
-        <div class="section-head"><span class="step" aria-hidden="true">03</span><div><h2 data-i="Weather & climate|मौसम र जलवायु"></h2><p class="section-sub" data-i="Current conditions, forecast and long-term local patterns.|अहिलेको अवस्था, पूर्वानुमान र स्थानीय दीर्घकालीन ढाँचा।"></p></div></div>
-        <div id="weather"></div>
-      </section>
-      <section class="panel">
-        <div class="section-head"><span class="step" aria-hidden="true">04</span><div><h2 data-i="Crops suited to this field|यस खेतका लागि उपयुक्त बाली"></h2><p class="section-sub" data-i="Ranked by the weakest match across soil, season and elevation.|माटो, मौसम र उचाइको कमजोर पक्षका आधारमा क्रमबद्ध।"></p></div></div>
-        <div id="best"></div>
-      </section>
-      <section class="panel">
-        <div class="section-head"><span class="step" aria-hidden="true">05</span><div><h2 data-i="Check a crop|बाली जाँच्नुहोस्"></h2><p class="section-sub" data-i="See suitability factors and better-matched alternatives.|उपयुक्तताका कारण र राम्रो विकल्प हेर्नुहोस्।"></p></div></div>
-        <label class="crop-select"><span data-i="Select a crop|बाली छान्नुहोस्"></span><select id="crop"></select></label>
-        <div id="suit"></div>
-      </section>
-      <section class="panel">
-        <div class="section-head"><span class="step" aria-hidden="true">06</span><div><h2 data-i="Irrigation guidance|सिँचाइ सल्लाह"></h2><p class="section-sub" data-i="Should I water today?|आज पानी दिनुपर्छ?"></p></div></div>
-        <p class="note" data-i="Uses the selected crop, recent weather, forecast and your field observations.|छानिएको बाली, मौसम, पूर्वानुमान र खेतको अवस्थालाई आधार मान्छ।"></p>
-        <div class="row">
-          <label><span data-i="Planting date (optional, for harvest outlook)|रोपाइँ मिति (ऐच्छिक, कटानी अनुमानका लागि)"></span><input type="date" id="sown"></label>
-          <label><span data-i="Growth stage|बालीको अवस्था"></span><select id="stage"></select></label>
-          <label><span data-i="Last full irrigation (optional)|अन्तिम पटक राम्रो सिँचाइ (ऐच्छिक)"></span><input type="date" id="last"></label>
-          <label><span data-i="Squeeze soil from 15 cm deep|१५ से.मि. गहिराइको माटो निचोर्नुहोस्"></span><select id="feel"></select></label>
-        </div>
-        <div id="water"></div>
-      </section>
-    </div>
+    <section class="home-proof" aria-label="SmartAgros at a glance" data-aria-en="SmartAgros at a glance" data-aria-ne="SmartAgros एक नजरमा">
+      <div><span class="home-proof-icon" aria-hidden="true">N</span><p><strong data-en="Built for Nepal" data-ne="नेपालका लागि बनेको">Built for Nepal</strong><small data-en="Choose a location anywhere in the country." data-ne="देशभित्रको आफ्नो स्थान छान्नुहोस्।">Choose a location anywhere in the country.</small></p></div>
+      <div><span class="home-proof-icon" aria-hidden="true">Aa</span><p><strong data-en="English + नेपाली" data-ne="अङ्ग्रेजी + नेपाली">English + नेपाली</strong><small data-en="Switch languages from the top of any page." data-ne="हरेक पृष्ठको माथिबाट भाषा बदल्नुहोस्।">Switch languages from the top of any page.</small></p></div>
+      <div><span class="home-proof-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p><strong data-en="Clear about uncertainty" data-ne="अनिश्चितता स्पष्ट">Clear about uncertainty</strong><small data-en="Unavailable measurements are never filled in." data-ne="उपलब्ध नभएका मापन अनुमानले भरिँदैनन्।">Unavailable measurements are never filled in.</small></p></div>
+    </section>
+
+    <section class="home-section" id="home-steps" aria-labelledby="home-steps-title">
+      <div class="home-section-heading">
+        <div><p class="eyebrow" data-en="A clear guide in under 5 minutes" data-ne="५ मिनेटभित्र बुझिने सरल मार्गदर्शन">A clear guide in under 5 minutes</p><h2 id="home-steps-title" data-en="From a location to a practical plan" data-ne="स्थानबाट उपयोगी योजनासम्म">From a location to a practical plan</h2><p data-en="You can get started without signing in or knowing technical terms." data-ne="सुरु गर्न लगइन वा प्राविधिक शब्द जान्नु आवश्यक छैन।">You can get started without signing in or knowing technical terms.</p></div>
+        <span class="home-time-chip" data-en="3 simple steps" data-ne="३ सजिला चरण">3 simple steps</span>
+      </div>
+      <div class="home-steps">
+        <a class="home-step-card" href="field.html"><span class="home-step-number">01</span><div><h3 data-en="Choose your field" data-ne="आफ्नो खेत छान्नुहोस्">Choose your field</h3><p data-en="Search a place, use GPS or tap the map. Add what you know about water and soil." data-ne="ठाउँ खोज्नुहोस्, GPS प्रयोग गर्नुहोस् वा नक्सा थिच्नुहोस्। पानी र माटोबारे थाहा भएको कुरा लेख्नुहोस्।">Search a place, use GPS or tap the map. Add what you know about water and soil.</p></div><span class="home-step-link" data-en="Open Field →" data-ne="खेत खोल्नुहोस् →">Open Field →</span></a>
+        <a class="home-step-card" href="soil.html"><span class="home-step-number">02</span><div><h3 data-en="Understand your conditions" data-ne="आफ्नो अवस्थाबारे बुझ्नुहोस्">Understand your conditions</h3><p data-en="Review mapped soil properties and the local 7-day forecast, with sources and limitations." data-ne="स्रोत र सीमिततासहित नक्साको माटो र स्थानीय ७ दिनको पूर्वानुमान हेर्नुहोस्।">Review mapped soil properties and the local 7-day forecast, with sources and limitations.</p></div><span class="home-step-link" data-en="See soil →" data-ne="माटो हेर्नुहोस् →">See soil →</span></a>
+        <a class="home-step-card" href="crop-advice.html"><span class="home-step-number">03</span><div><h3 data-en="Decide what to do next" data-ne="अब के गर्ने निर्णय गर्नुहोस्">Decide what to do next</h3><p data-en="Compare crop fit or plan irrigation using the evidence and your field observations." data-ne="तथ्य र खेतको अवलोकनका आधारमा बाली उपयुक्तता वा सिँचाइ योजना हेर्नुहोस्।">Compare crop fit or plan irrigation using the evidence and your field observations.</p></div><span class="home-step-link" data-en="Get crop advice →" data-ne="बाली सल्लाह लिनुहोस् →">Get crop advice →</span></a>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-tools-title">
+      <div class="home-section-heading">
+        <div><p class="eyebrow" data-en="Pick the answer you need" data-ne="चाहिएको जानकारी छान्नुहोस्">Pick the answer you need</p><h2 id="home-tools-title" data-en="Your farming tools, in one place" data-ne="खेतीका उपयोगी साधन एउटै ठाउँमा">Your farming tools, in one place</h2><p data-en="Each page focuses on one question. Open only what is useful to you." data-ne="हरेक पृष्ठ एउटा प्रश्नमा केन्द्रित छ। आफूलाई चाहिएको पृष्ठ मात्र खोल्नुहोस्।">Each page focuses on one question. Open only what is useful to you.</p></div>
+      </div>
+      <div class="home-tools-grid">
+        <a class="home-tool-card" href="field.html"><span class="home-tool-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 19c5-1 8-4 10-9 2 5 5 8 8 9M5 15c4 0 6-2 8-5m6 5c-3 0-5-2-6-5M12 10V4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="home-tool-label" data-en="FIELD" data-ne="खेत">FIELD</span><strong data-en="Set up a field" data-ne="खेतको विवरण राख्नुहोस्">Set up a field</strong><p data-en="Save a location, field conditions and optional photos." data-ne="स्थान, खेतको अवस्था र चाहिँदा फोटो सुरक्षित राख्नुहोस्।">Save a location, field conditions and optional photos.</p><span class="home-tool-link" data-en="Explore fields →" data-ne="खेत हेर्नुहोस् →">Explore fields →</span></a>
+        <a class="home-tool-card" href="soil.html"><span class="home-tool-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 12h14M7 8h10M8 16h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="home-tool-label" data-en="SOIL" data-ne="माटो">SOIL</span><strong data-en="Check the soil" data-ne="माटो जाँच्नुहोस्">Check the soil</strong><p data-en="See available pH, nutrients and soil texture for a location." data-ne="स्थानको उपलब्ध pH, पोषक तत्त्व र माटोको बनोट हेर्नुहोस्।">See available pH, nutrients and soil texture for a location.</p><span class="home-tool-link" data-en="Explore soil →" data-ne="माटो हेर्नुहोस् →">Explore soil →</span></a>
+        <a class="home-tool-card" href="weather.html"><span class="home-tool-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v1m0 10v1M6 8H5m14 0h-1m-1.8-4.2-.7.7m-7 7-.7.7m10.4 0-.7-.7m-7-7-.7-.7M6 20h12a3 3 0 0 0 .2-6 5.8 5.8 0 0 0-11.3 1.2A2.5 2.5 0 0 0 6 20Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="home-tool-label" data-en="WEATHER" data-ne="मौसम">WEATHER</span><strong data-en="Check the forecast" data-ne="मौसम पूर्वानुमान हेर्नुहोस्">Check the forecast</strong><p data-en="See the next 7 days and historical seasonal context." data-ne="आगामी ७ दिन र ऐतिहासिक मौसमी सन्दर्भ हेर्नुहोस्।">See the next 7 days and historical seasonal context.</p><span class="home-tool-link" data-en="View weather →" data-ne="मौसम हेर्नुहोस् →">View weather →</span></a>
+        <a class="home-tool-card" href="crop-advice.html"><span class="home-tool-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21v-9m0 4c-5.2 0-7.5-2.8-7.5-7.5C9.2 8.5 12 10.8 12 16Zm0-3c0-4.6 2.5-7 7.5-7-.1 4.6-2.4 7-7.5 7Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="home-tool-label" data-en="CROP ADVICE" data-ne="बाली सल्लाह">CROP ADVICE</span><strong data-en="Find a suitable crop" data-ne="उपयुक्त बाली खोज्नुहोस्">Find a suitable crop</strong><p data-en="Compare crop needs with available soil, climate and elevation data." data-ne="बालीको आवश्यकता उपलब्ध माटो, जलवायु र उचाइसँग तुलना गर्नुहोस्।">Compare crop needs with available soil, climate and elevation data.</p><span class="home-tool-link" data-en="Compare crops →" data-ne="बाली तुलना गर्नुहोस् →">Compare crops →</span></a>
+        <a class="home-tool-card" href="irrigation.html"><span class="home-tool-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3c-2.4 3.3-6 7.2-6 11a6 6 0 0 0 12 0c0-3.8-3.6-7.7-6-11Z" stroke="currentColor" stroke-width="1.7"/><path d="M9 15c.2 1.4 1.1 2.2 2.5 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="home-tool-label" data-en="IRRIGATION" data-ne="सिँचाइ">IRRIGATION</span><strong data-en="Plan when to water" data-ne="सिँचाइको समय योजना गर्नुहोस्">Plan when to water</strong><p data-en="Combine your soil check, crop stage and available forecast." data-ne="माटो जाँच, बालीको अवस्था र उपलब्ध पूर्वानुमान मिलाउनुहोस्।">Combine your soil check, crop stage and available forecast.</p><span class="home-tool-link" data-en="Plan irrigation →" data-ne="सिँचाइ योजना →">Plan irrigation →</span></a>
+      </div>
+    </section>
+
+    <section class="home-account-callout">
+      <div><span class="home-account-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h2 data-en="Want to pick up where you left off?" data-ne="अघिल्लो विवरणबाट फेरि सुरु गर्न चाहनुहुन्छ?">Want to pick up where you left off?</h2><p data-en="Create an account to keep field details and photos saved on this SmartAgros server." data-ne="यस SmartAgros सर्भरमा खेतको विवरण र फोटो सुरक्षित राख्न खाता बनाउनुहोस्।">Create an account to keep field details and photos saved on this SmartAgros server.</p></div></div>
+      <a class="button-secondary" href="login.html" data-en="Save my fields" data-ne="मेरा खेत सुरक्षित गर्नुहोस्">Save my fields</a>
+    </section>
+
+    <section class="home-confidence" aria-label="About SmartAgros data" data-aria-en="About SmartAgros data" data-aria-ne="SmartAgros तथ्याङ्कबारे">
+      <div><span class="home-confidence-icon" aria-hidden="true">i</span><p><strong data-en="Soil maps are estimates" data-ne="माटोको नक्सा अनुमान हो">Soil maps are estimates</strong><small data-en="They do not replace a soil test from your field." data-ne="यसले तपाईंको खेतको माटो जाँचलाई प्रतिस्थापन गर्दैन।">They do not replace a soil test from your field.</small></p></div>
+      <div><span class="home-confidence-icon" aria-hidden="true">7</span><p><strong data-en="Forecasts are not warnings" data-ne="पूर्वानुमान चेतावनी होइन">Forecasts are not warnings</strong><small data-en="Check official notices for local hazards." data-ne="स्थानीय जोखिमका लागि आधिकारिक सूचना हेर्नुहोस्।">Check official notices for local hazards.</small></p></div>
+      <div><span class="home-confidence-icon" aria-hidden="true">✓</span><p><strong data-en="Missing data stays missing" data-ne="नभएको तथ्याङ्क खाली नै रहन्छ">Missing data stays missing</strong><small data-en="Recommendations are withheld when key evidence is absent." data-ne="मुख्य तथ्य उपलब्ध नभए सिफारिस रोकियो भनेर देखाइन्छ।">Recommendations are withheld when key evidence is absent.</small></p></div>
+    </section>
   </main>
-  <footer id="foot"></footer>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="crops.js"></script>
-  <script src="engine.js"></script>
-  <script src="app.js"></script>
+  <footer class="site-footer">
+    <p><strong>SmartAgros</strong> · <span data-en="Practical agricultural guidance for Nepal" data-ne="नेपालका लागि उपयोगी कृषि सल्लाह">Practical agricultural guidance for Nepal</span></p>
+    <p data-en="Mapped and modelled data are estimates. Confirm major decisions with your local agriculture office or Krishi Gyan Kendra." data-ne="नक्सा र मोडेलका तथ्याङ्क अनुमान हुन्। ठूला निर्णयअघि स्थानीय कृषि कार्यालय वा कृषि ज्ञान केन्द्रसँग सल्लाह लिनुहोस्।">Mapped and modelled data are estimates. Confirm major decisions with your local agriculture office or Krishi Gyan Kendra.</p>
+  </footer>
 </body>
 </html>
