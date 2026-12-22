@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#176B45">
+  <title>Farmer account — SmartAgros</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+  <script src="pages.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="site-header-inner">
+    <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true">♧</span><span><strong>SmartAgros</strong><small data-en="Growing with better information" data-ne="राम्रो जानकारीसँग खेती">Growing with better information</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html" data-en="Home" data-ne="गृहपृष्ठ">Home</a><a href="field.html" data-en="Field" data-ne="खेत">Field</a>
+      <a href="soil.html" data-en="Soil" data-ne="माटो">Soil</a><a href="weather.html" data-en="Weather" data-ne="मौसम">Weather</a>
+      <a href="crop-advice.html" data-en="Crop advice" data-ne="बाली सल्लाह">Crop advice</a><a href="irrigation.html" data-en="Irrigation" data-ne="सिँचाइ">Irrigation</a>
+    </nav>
+    <div class="site-actions"><a class="site-account" href="login.html" data-account-link data-en="Sign in" data-ne="लगइन">Sign in</a><button class="site-language" type="button" data-language>नेपाली</button></div>
+  </div></header>
+  <main class="site-main">
+    <div class="page-heading"><p class="eyebrow" data-en="Your farming records" data-ne="तपाईंको खेती विवरण">Your farming records</p><h1 data-en="SmartAgros account" data-ne="SmartAgros खाता">SmartAgros account</h1><p class="lead" data-en="Create an account to save field details and photos on the server running this application." data-ne="यस अनुप्रयोग चलिरहेको सर्भरमा खेतको विवरण र फोटो सुरक्षित गर्न खाता बनाउनुहोस्।">Create an account to save field details and photos on the server running this application.</p></div>
+    <section class="card auth-wrap" aria-label="Farmer account">
+      <div id="account-summary" class="hidden">
+        <h2 id="auth-heading" data-en="You are signed in" data-ne="तपाईं लगइन हुनुहुन्छ">You are signed in</h2>
+        <p id="account-name"></p>
+        <p class="help" data-en="Saved records are stored locally on the server. Only use this account on a trusted deployment." data-ne="सुरक्षित विवरण सर्भरमा स्थानीय रूपमा राखिन्छ। यो खाता विश्वासिलो सर्भरमा मात्र प्रयोग गर्नुहोस्।">Saved records are stored locally on the server. Only use this account on a trusted deployment.</p>
+        <div class="form-row"><a class="button-primary" href="field.html" data-en="Manage my fields" data-ne="मेरा खेत व्यवस्थापन">Manage my fields</a><button type="button" class="button-secondary" data-sign-out data-en="Sign out" data-ne="लगआउट">Sign out</button></div>
+      </div>
+      <div id="auth-forms">
+        <h2 id="auth-heading-form" data-en="Sign in to SmartAgros" data-ne="SmartAgros मा लगइन">Sign in to SmartAgros</h2>
+        <p class="help" data-en="Passwords are stored as salted PBKDF2 hashes. We cannot recover a forgotten password." data-ne="पासवर्ड सुरक्षित PBKDF2 ह्यासका रूपमा राखिन्छ। बिर्सिएको पासवर्ड पुनःप्राप्त गर्न सकिँदैन।">Passwords are stored as salted PBKDF2 hashes. We cannot recover a forgotten password.</p>
+        <div class="auth-switch"><button type="button" data-auth-mode="login" aria-pressed="true" data-en="Sign in" data-ne="लगइन">Sign in</button><button type="button" data-auth-mode="register" aria-pressed="false" data-en="Create account" data-ne="खाता बनाउनुहोस्">Create account</button></div>
+        <form id="login-form">
+          <label class="site-label"><span data-en="Username" data-ne="प्रयोगकर्ता नाम">Username</span><input name="username" type="text" required minlength="3" maxlength="32" autocomplete="username"></label>
+          <label class="site-label" style="margin-top:11px"><span data-en="Password" data-ne="पासवर्ड">Password</span><input name="password" type="password" required minlength="10" maxlength="128" autocomplete="current-password"></label>
+          <div class="form-row"><button type="submit" class="button-primary" data-en="Sign in" data-ne="लगइन">Sign in</button></div>
+        </form>
+        <form id="register-form" class="hidden">
+          <label class="site-label"><span data-en="Your name (optional)" data-ne="तपाईंको नाम (ऐच्छिक)">Your name (optional)</span><input name="displayName" type="text" maxlength="60" autocomplete="name"></label>
+          <label class="site-label" style="margin-top:11px"><span data-en="Username (3–32 letters, numbers, dots, dashes or underscores)" data-ne="प्रयोगकर्ता नाम (३–३२ अक्षर, अंक, थोप्लो, ड्यास वा अन्डरस्कोर)">Username (3–32 letters, numbers, dots, dashes or underscores)</span><input name="username" type="text" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]{3,32}" autocomplete="username"></label>
+          <label class="site-label" style="margin-top:11px"><span data-en="Password (10–128 characters)" data-ne="पासवर्ड (१०–१२८ अक्षर)">Password (10–128 characters)</span><input name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+          <div class="form-row"><button type="submit" class="button-primary" data-en="Create account" data-ne="खाता बनाउनुहोस्">Create account</button></div>
+        </form>
+      </div>
+      <p id="auth-status" class="notice" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="site-footer"><p><strong>SmartAgros</strong> · <span data-en="Local SQLite account and field storage." data-ne="स्थानीय SQLite खाता र खेत विवरण भण्डारण।">Local SQLite account and field storage.</span></p><p data-en="Use HTTPS before exposing the service to the public internet. This simple account system is for a trusted deployment, not a substitute for a managed identity provider." data-ne="सार्वजनिक इन्टरनेटमा उपलब्ध गराउनुअघि HTTPS प्रयोग गर्नुहोस्। यो सरल खाता प्रणाली विश्वासिलो प्रयोगका लागि हो, व्यवस्थित पहिचान सेवाको विकल्प होइन।">Use HTTPS before exposing the service to the public internet. This simple account system is for a trusted deployment, not a substitute for a managed identity provider.</p></footer>
+</body>
+</html>
