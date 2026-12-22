@@ -1,0 +1,2 @@
+# Smart-Agros
+Pre-Hackathon
