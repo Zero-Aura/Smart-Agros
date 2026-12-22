@@ -15,5 +15,6 @@ const wheat=C.find(c=>c.id==="wheat");
 const run=o=>E.irrigation(wheat,soil,days,30,{stage:2,last:null,feel:"",theta:null,...o});
 assert.equal(run({feel:"wet"}).action,"no");assert.equal(run({feel:"dry"}).action,"irrigate");
 assert.equal(run({last:"d0"}).action,"irrigate");assert.equal(run({last:"d29"}).action,"no");assert.equal(run({}),null);
+assert.equal(E.irrigation(wheat,{...soil,om:null},days,30,{stage:2,feel:"dry"}),null);
 days[31]={date:"d31",rain:80,et0:3,prob:90};assert.equal(run({feel:"dry"}).action,"wait");
 console.log("all engine tests passed");
