@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#176B45">
+  <title>Irrigation planning — SmartAgros</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+  <script src="crops.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="pages.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="site-header-inner">
+    <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true">♧</span><span><strong>SmartAgros</strong><small data-en="Growing with better information" data-ne="राम्रो जानकारीसँग खेती">Growing with better information</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html" data-en="Home" data-ne="गृहपृष्ठ">Home</a><a href="field.html" data-en="Field" data-ne="खेत">Field</a>
+      <a href="soil.html" data-en="Soil" data-ne="माटो">Soil</a><a href="weather.html" data-en="Weather" data-ne="मौसम">Weather</a>
+      <a href="crop-advice.html" data-en="Crop advice" data-ne="बाली सल्लाह">Crop advice</a><a href="irrigation.html" aria-current="page" data-en="Irrigation" data-ne="सिँचाइ">Irrigation</a>
+    </nav>
+    <div class="site-actions"><a class="site-account" href="login.html" data-account-link data-en="Sign in" data-ne="लगइन">Sign in</a><button class="site-language" type="button" data-language>नेपाली</button></div>
+  </div></header>
+  <main class="site-main">
+    <div class="page-heading"><p class="eyebrow" data-en="Water planning for your crop" data-ne="बालीका लागि पानीको योजना">Water planning for your crop</p><h1 data-en="Irrigate when the field needs it" data-ne="खेतलाई चाहिएको बेला सिँचाइ गर्नुहोस्">Irrigate when the field needs it</h1><p class="lead" data-en="The estimate combines crop stage, mapped soil properties, recent water balance, the forecast and your field observation. Check the soil by hand before acting." data-ne="यो अनुमान बालीको अवस्था, नक्साङ्कित माटो, हालको पानी सन्तुलन, पूर्वानुमान र खेतको अवलोकनमा आधारित छ। निर्णयअघि हातले माटो जाँच्नुहोस्।">The estimate combines crop stage, mapped soil properties, recent water balance, the forecast and your field observation. Check the soil by hand before acting.</p></div>
+    <section class="card" aria-labelledby="irrigation-field-title">
+      <div class="card-head"><div><h2 id="irrigation-field-title" data-en="Field and crop details" data-ne="खेत र बालीको विवरण">Field and crop details</h2><p data-en="Use a saved field or enter a location and current observations." data-ne="सुरक्षित खेत प्रयोग गर्नुहोस् वा स्थान र हालको अवस्था लेख्नुहोस्।">Use a saved field or enter a location and current observations.</p></div></div>
+      <label class="site-label"><span data-en="Saved field (optional)" data-ne="सुरक्षित खेत (ऐच्छिक)">Saved field (optional)</span><select data-field-select><option value="" data-en="Choose saved field…" data-ne="सुरक्षित खेत छान्नुहोस्…">Choose saved field…</option></select></label>
+      <div class="location-controls" style="margin-top:12px">
+        <label class="site-label"><span data-en="Latitude" data-ne="अक्षांश">Latitude</span><input id="latitude" type="number" step="0.0001" min="26.3" max="30.5" placeholder="27.7"></label>
+        <label class="site-label"><span data-en="Longitude" data-ne="देशान्तर">Longitude</span><input id="longitude" type="number" step="0.0001" min="80" max="88.25" placeholder="84.4"></label>
+        <button class="button-secondary" type="button" data-use-gps data-en="Use GPS" data-ne="GPS">Use GPS</button>
+        <button class="button-primary" type="button" data-calculate-irrigation data-en="Check irrigation" data-ne="सिँचाइ जाँच">Check irrigation</button>
+      </div>
+      <div class="place-search"><input type="search" data-place-query placeholder="Search a place in Nepal" aria-label="Search a place in Nepal" data-placeholder-en="Search a place in Nepal" data-placeholder-ne="नेपालको ठाउँ खोज्नुहोस्" data-aria-en="Search a place in Nepal" data-aria-ne="नेपालको ठाउँ खोज्नुहोस्"><button class="button-secondary" type="button" data-place-search data-en="Search" data-ne="खोज्नुहोस्">Search</button></div>
+      <div class="place-results" data-place-results></div><p class="notice" data-location-status role="status" aria-live="polite"></p>
+      <div class="form-grid" style="margin-top:12px">
+        <label class="site-label"><span data-en="Crop" data-ne="बाली">Crop</span><select id="irrigation-crop"></select></label>
+        <label class="site-label"><span data-en="Growth stage" data-ne="बालीको अवस्था">Growth stage</span><select id="growth-stage"><option value="0" data-en="Just sown / planted" data-ne="भर्खर रोपेको">Just sown / planted</option><option value="1" data-en="Growing leaves" data-ne="बढ्दै गरेको">Growing leaves</option><option value="2" data-en="Flowering / grain or tuber forming" data-ne="फूल / दाना लाग्ने">Flowering / grain or tuber forming</option><option value="3" data-en="Ripening" data-ne="पाक्ने बेला">Ripening</option></select></label>
+        <label class="site-label"><span data-en="Last full irrigation (optional)" data-ne="अन्तिम पटक राम्रो सिँचाइ (ऐच्छिक)">Last full irrigation (optional)</span><input type="date" id="last-irrigation"></label>
+        <label class="site-label"><span data-en="Soil squeeze test at about 15 cm" data-ne="१५ से.मि. गहिराइको माटो जाँच">Soil squeeze test at about 15 cm</span><select id="soil-feel"><option value="" data-en="Not checked" data-ne="जाँचेको छैन">Not checked</option><option value="dry" data-en="Dry: crumbles, will not hold a ball" data-ne="सुख्खा: डल्लो बन्दैन">Dry: crumbles, will not hold a ball</option><option value="moist" data-en="Moist: holds a ball" data-ne="ओसिलो: डल्लो बन्छ">Moist: holds a ball</option><option value="wet" data-en="Wet: water shows on hand" data-ne="भिजेको: हातमा पानी देखिन्छ">Wet: water shows on hand</option></select></label>
+      </div>
+      <p class="help" data-en="Do not use the map-based moisture estimate as a replacement for checking your own soil." data-ne="नक्सा वा मौसम मोडेलको चिस्यानलाई आफ्नो खेतको माटो जाँचको विकल्प नमान्नुहोस्।">Do not use the map-based moisture estimate as a replacement for checking your own soil.</p>
+      <details>
+        <summary data-en="Enter soil-test values if mapped data are incomplete" data-ne="नक्साको तथ्य अपूरो भए माटो जाँचका मान लेख्नुहोस्">Enter soil-test values if mapped data are incomplete</summary>
+        <p class="help" data-en="Required for the water-balance estimate: organic matter, sand and clay percentages. Leave blank if unknown." data-ne="पानी सन्तुलन अनुमानका लागि प्राङ्गारिक पदार्थ, बालुवा र चिम्टे माटोको प्रतिशत चाहिन्छ। थाहा नभए खाली छोड्नुहोस्।">Required for the water-balance estimate: organic matter, sand and clay percentages. Leave blank if unknown.</p>
+        <div class="form-grid">
+          <label class="site-label"><span data-en="Organic matter (%)" data-ne="प्राङ्गारिक पदार्थ (%)">Organic matter (%)</span><input id="irrigation-soil-om" type="number" min="0" max="100" step="any"></label>
+          <label class="site-label"><span data-en="Sand (%)" data-ne="बालुवा (%)">Sand (%)</span><input id="irrigation-soil-sand" type="number" min="0" max="100" step="any"></label>
+          <label class="site-label"><span data-en="Clay (%)" data-ne="चिम्टे माटो (%)">Clay (%)</span><input id="irrigation-soil-clay" type="number" min="0" max="100" step="any"></label>
+        </div>
+      </details>
+    </section>
+    <section class="card" aria-labelledby="water-result-title">
+      <div class="card-head"><div><h2 id="water-result-title" data-en="Watering recommendation" data-ne="सिँचाइ सिफारिस">Watering recommendation</h2><p data-en="An estimate is shown only when the required input data are available." data-ne="आवश्यक तथ्याङ्क उपलब्ध भएमा मात्र अनुमान देखाइन्छ।">An estimate is shown only when the required input data are available.</p></div><button class="button-quiet" type="button" data-retry-irrigation data-en="Retry" data-ne="फेरि प्रयास">Retry</button></div>
+      <div id="irrigation-status" class="notice" role="status" aria-live="polite"></div>
+      <div id="irrigation-result" class="empty-state" data-en="Choose the field, crop and current soil condition, then check irrigation." data-ne="खेत, बाली र अहिलेको माटोको अवस्था छानी सिँचाइ जाँच्नुहोस्।">Choose the field, crop and current soil condition, then check irrigation.</div>
+      <p id="irrigation-source" class="source-line"></p>
+    </section>
+    <section class="card" aria-labelledby="method-title">
+      <div class="card-head"><div><h2 id="method-title" data-en="Choose an irrigation method" data-ne="सिँचाइ विधि छान्नुहोस्">Choose an irrigation method</h2><p data-en="Compare methods with your slope, crop, soil infiltration and available water; no single method fits every field." data-ne="भिरालोपन, बाली, पानी सोस्ने क्षमता र उपलब्ध पानीअनुसार विधि तुलना गर्नुहोस्; एउटै विधि सबै खेतमा मिल्दैन।">Compare methods with your slope, crop, soil infiltration and available water; no single method fits every field.</p></div></div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">滴</span><strong data-en="Drip / localized" data-ne="थोपा / स्थानीय सिँचाइ">Drip / localized</strong><p data-en="Often suitable for row vegetables, orchards and water-limited plots when filtration and maintenance are feasible. Delivers water near roots; requires investment and clog prevention." data-ne="पानी कम भएका तरकारीका लाइन र बगैँचामा उपयोगी हुन सक्छ, यदि फिल्टर र मर्मत सम्भव छ। जरानजिक पानी दिन्छ; लगानी र बन्द नहुने हेरचाह चाहिन्छ।">Often suitable for row vegetables, orchards and water-limited plots when filtration and maintenance are feasible. Delivers water near roots; requires investment and clog prevention.</p></article>
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">⌁</span><strong data-en="Furrow / basin" data-ne="कुलो / ड्याङ सिँचाइ">Furrow / basin</strong><p data-en="Can work on reasonably level plots with suitable soils and a reliable source. Land levelling and controlled flow reduce runoff and uneven watering." data-ne="मिलेको जमिन, उपयुक्त माटो र भरपर्दो पानीमा उपयोगी हुन सक्छ। जमिन सम्याउने र पानीको बहाव नियन्त्रणले बग्ने पानी र असमान सिँचाइ घटाउँछ।">Can work on reasonably level plots with suitable soils and a reliable source. Land levelling and controlled flow reduce runoff and uneven watering.</p></article>
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">⌖</span><strong data-en="Sprinkler" data-ne="फोहरा सिँचाइ">Sprinkler</strong><p data-en="Can suit uneven ground or close-planted crops, but wind, evaporation, energy cost and leaf-wetness disease risk need consideration." data-ne="असमान जमिन वा बाक्लो रोपाइँमा मिल्न सक्छ; हावा, वाष्पीकरण, ऊर्जा खर्च र पात भिज्दा लाग्ने रोगको जोखिम विचार गर्नुहोस्।">Can suit uneven ground or close-planted crops, but wind, evaporation, energy cost and leaf-wetness disease risk need consideration.</p></article>
+      </div>
+      <p class="source-line"><a class="inline-link" href="https://www.fao.org/4/s8684e/s8684e00.htm" target="_blank" rel="noopener noreferrer">FAO irrigation water-management guidance</a> · <span data-en="Method descriptions are general; get local advice for steep slopes, paddy water management and system design." data-ne="विधि विवरण सामान्य हुन्; भिरालो जमिन, धानको पानी व्यवस्थापन र प्रणाली डिजाइनका लागि स्थानीय सल्लाह लिनुहोस्।">Method descriptions are general; get local advice for steep slopes, paddy water management and system design.</span></p>
+    </section>
+  </main>
+  <footer class="site-footer"><p><strong>SmartAgros</strong> · <span data-en="Planning aid based on FAO-56 water-balance methods and available forecast data." data-ne="FAO-56 पानी सन्तुलन विधि र उपलब्ध पूर्वानुमानमा आधारित योजना सहयोग।">Planning aid based on FAO-56 water-balance methods and available forecast data.</span></p><p data-en="Observe the crop and soil first. The estimate is not a sensor reading and may not reflect field drainage, local irrigation practice or equipment losses." data-ne="पहिले बाली र माटोको अवस्था हेर्नुहोस्। यो अनुमान सेन्सर मापन होइन र खेतको निकास, स्थानीय चलन वा उपकरणको क्षति नदेखाउन सक्छ।">Observe the crop and soil first. The estimate is not a sensor reading and may not reflect field drainage, local irrigation practice or equipment losses.</p></footer>
+</body>
+</html>
