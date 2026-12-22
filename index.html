@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#174c35">
+  <meta name="description" content="Field-specific soil, crop, weather and irrigation guidance for farmers in Nepal, based on NARC and Open-Meteo data.">
+  <title>Kheti Sathi — Field insights for Nepal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d3026;
+      --muted: #68796e;
+      --green: #216447;
+      --green-dark: #174c35;
+      --green-soft: #e9f2e8;
+      --lime: #d4e89a;
+      --paper: #f5f7f1;
+      --card: #fff;
+      --line: #e4eae1;
+      --good: #247447;
+      --care: #a36512;
+      --no: #b24335;
+      --shadow: 0 14px 38px rgba(27, 59, 41, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, select, input { font: inherit; }
+    button, select, input[type="number"], input[type="date"], input[type="text"] {
+      min-height: 44px;
+      border: 1px solid #dce5da;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 12px;
+    }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(95, 151, 97, .35);
+      outline-offset: 2px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--green-dark);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .topbar-inner, main, footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 13px; background: var(--lime); color: var(--green-dark);
+    }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand-name { font-size: 1.08rem; font-weight: 750; letter-spacing: -.02em; }
+    .brand-sub { display: block; color: #d5e3d7; font-size: .74rem; font-weight: 450; }
+    .header-actions { display: flex; align-items: center; gap: 13px; }
+    .data-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #e2eee3; font-size: .78rem; white-space: nowrap;
+    }
+    .data-dot { width: 8px; height: 8px; background: #a9d66d; border-radius: 50%; box-shadow: 0 0 0 4px rgba(169,214,109,.13); }
+    #lang { min-height: 38px; padding: 6px 12px; border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.1); color: #fff; }
+    main { padding: 30px 0 28px; }
+    .intro {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex; justify-content: space-between; align-items: end; gap: 30px;
+      min-height: 230px;
+      padding: 34px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      background: linear-gradient(112deg, #174c35 0%, #216447 58%, #357451 100%);
+      box-shadow: 0 18px 44px rgba(27, 59, 41, .13);
+      color: #fff;
+    }
+    .intro::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -70px;
+      bottom: -230px;
+      width: 510px;
+      height: 440px;
+      border: 1px solid rgba(229, 241, 206, .16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 38px rgba(229, 241, 206, .045), 0 0 0 78px rgba(229, 241, 206, .035), 0 0 0 120px rgba(229, 241, 206, .025);
+      pointer-events: none;
+    }
+    .eyebrow { margin: 0 0 8px; color: var(--lime); text-transform: uppercase; letter-spacing: .11em; font-size: .72rem; font-weight: 800; }
+    .intro h1 { margin: 0; max-width: 670px; font-size: clamp(2rem, 4vw, 3.15rem); line-height: 1.08; letter-spacing: -.055em; }
+    .intro-copy { max-width: 610px; margin: 13px 0 0; color: #e0ebe2; font-size: 1rem; }
+    .intro-note {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 10px; max-width: 240px;
+      padding: 12px 15px; border: 1px solid rgba(255,255,255,.22); border-radius: 14px;
+      background: rgba(255,255,255,.1); color: #f1f6ed; font-size: .8rem;
+      backdrop-filter: blur(8px);
+    }
+    .intro-note svg { width: 22px; height: 22px; flex: 0 0 auto; }
+    section.panel {
+      margin: 0 0 18px; padding: 23px; border: 1px solid var(--line);
+      border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
+    }
+    .section-head { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 17px; }
+    .step {
+      flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 11px; background: var(--green-soft); color: var(--green);
+      font-size: .77rem; font-weight: 800;
+    }
+    h2 { margin: 0; color: var(--ink); font-size: 1.12rem; line-height: 1.35; letter-spacing: -.02em; }
+    .section-sub { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 12px 0; }
+    label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: .78rem; font-weight: 600; }
+    label input, label select { min-width: 150px; }
+    label.check { flex-direction: row; align-items: center; gap: 9px; color: var(--ink); font-size: .88rem; font-weight: 550; }
+    label.check input { min-width: 0; width: 17px; height: 17px; flex: 0 0 17px; accent-color: var(--green); }
+    .primary, #find, #gps {
+      border-color: var(--green); background: var(--green); color: #fff; font-weight: 700;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .primary:hover, #find:hover, #gps:hover { background: var(--green-dark); transform: translateY(-1px); }
+    #gps { background: #fff; color: var(--green); }
+    #gps:hover { background: var(--green-soft); }
+    #q { width: min(100%, 275px); }
+    #hits { min-height: 0; }
+    #hits button { min-height: 38px; color: var(--green); font-size: .82rem; }
+    .map-wrap { position: relative; padding: 7px; border: 1px solid var(--line); border-radius: 14px; background: #f4f6f1; }
+    #map { height: 330px; border-radius: 9px; background: #e8ede4; }
+    .map-caption { margin: 8px 5px 1px; color: var(--muted); font-size: .75rem; }
+    .coords { margin-top: 14px; }
+    .coords label input { width: 145px; }
+    .field-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 5px; }
+    .field-options .row { margin: 0; }
+    button:disabled { cursor: wait; opacity: .72; transform: none !important; }
+    #go[aria-busy="true"]::before {
+      content: "";
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      margin-right: 9px;
+      vertical-align: -2px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #status { min-height: 1.5em; margin: 10px 0 0; color: var(--muted); font-size: .86rem; }
+    .err { color: var(--no) !important; }
+    #out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    #out[hidden] { display: none; }
+    #out section { min-width: 0; }
+    #out section:first-child, #out section:nth-child(2) { grid-column: span 1; }
+    #out section:nth-child(n+3) { grid-column: 1 / -1; }
+    #out .section-head { margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .tile { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcf9; }
+    .tile b { display: block; margin: 5px 0 1px; color: var(--ink); font-size: 1.22rem; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .tile small { display: block; color: var(--muted); font-size: .75rem; }
+    .tile small:first-child { font-weight: 650; }
+    .good { color: var(--good) !important; }
+    .care { color: var(--care) !important; }
+    .no { color: var(--no) !important; }
+    details { border-bottom: 1px solid var(--line); padding: 11px 2px; }
+    summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 650; }
+    summary::marker { color: var(--green); }
+    details[open] > summary { margin-bottom: 8px; }
+    .verdict { margin: 10px 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
+    .note { color: var(--muted); font-size: .82rem; }
+    .harvest-outlook {
+      margin: 14px 0;
+      padding: 13px 15px;
+      border: 1px solid #dce8d4;
+      border-left: 4px solid var(--green);
+      border-radius: 12px;
+      background: #f7faf5;
+    }
+    .harvest-outlook > b { color: var(--green-dark); }
+    .harvest-outlook p { margin: 6px 0 0; }
+    .harvest-rain { font-size: .94rem; }
+    #out p { overflow-wrap: anywhere; }
+    #out ul { padding-left: 22px; }
+    #out li { margin: 5px 0; }
+    #out h3 { margin: 17px 0 5px; font-size: .95rem; }
+    .crop-select { margin: 0 0 4px; }
+    .crop-select select { min-width: 230px; }
+    footer { padding: 2px 0 30px; color: var(--muted); font-size: .8rem; }
+    footer p { margin: 7px 0; }
+    a { color: var(--green); }
+    @media (max-width: 720px) {
+      .topbar-inner, main, footer { width: min(100% - 28px, 1120px); }
+      .topbar-inner { min-height: 66px; }
+      .data-pill { display: none; }
+      main { padding-top: 19px; }
+      .intro { display: block; min-height: 0; padding: 24px; border-radius: 17px; }
+      .intro::after { right: -240px; bottom: -260px; }
+      .intro-note { max-width: none; width: fit-content; margin-top: 16px; }
+      section.panel { padding: 17px; border-radius: 15px; }
+      #out { display: block; }
+      #map { height: 290px; }
+      .field-options { align-items: flex-start; }
+      .field-options .row { width: 100%; }
+      .field-options .primary { width: 100%; }
+    }
+    @media (max-width: 430px) {
+      .brand-sub { font-size: .67rem; }
+      .brand-mark { width: 38px; height: 38px; }
+      .header-actions { gap: 0; }
+      .row > label { flex: 1 1 130px; }
+      .row > label input, .row > label select { width: 100%; min-width: 0; }
+      #q { width: 100%; }
+      .row > button { flex: 1 1 auto; }
+      #gps, #find { flex: 0 0 auto; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 20V11m0 3c-5.2 0-7.5-2.8-7.5-7.5C9.2 6.5 12 8.8 12 14Zm0-2c0-4.6 2.5-7 7.5-7-.1 4.6-2.4 7-7.5 7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="brand-name">खेती साथी <span class="brand-sub" data-i="Kheti Sathi · Field insights for Nepal|खेती साथी · नेपालका लागि खेत जानकारी"></span></div>
+      </div>
+      <div class="header-actions">
+        <span class="data-pill"><i class="data-dot"></i><span data-i="NARC soil · Open-Meteo weather|NARC माटो · Open-Meteo मौसम"></span></span>
+        <button id="lang" type="button">नेपाली</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div>
+        <p class="eyebrow" data-i="Field decisions, grounded in data|तथ्यमा आधारित खेतीका निर्णय"></p>
+        <h1 data-i="Know your land. Grow with confidence.|आफ्नो माटो चिन्नुहोस्। ढुक्कसँग खेती गर्नुहोस्।"></h1>
+        <p class="intro-copy" data-i="Explore soil health, local growing conditions and water needs for a field anywhere in Nepal.|नेपालको जुनसुकै ठाउँको खेतका लागि माटोको स्वास्थ्य, खेतीको अवस्था र सिँचाइ आवश्यकता हेर्नुहोस्।"></p>
+      </div>
+      <div class="intro-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span data-i="Local estimates. Practical guidance.|स्थानीय अनुमान। उपयोगी सुझाव।"></span>
+      </div>
+    </div>
+
+    <section class="panel" aria-labelledby="field-title">
+      <div class="section-head">
+        <span class="step" aria-hidden="true">01</span>
+        <div>
+          <h2 id="field-title" data-i="Choose your field|आफ्नो खेत छान्नुहोस्"></h2>
+          <p class="section-sub" data-i="Search a place, use GPS, or tap your field on the map.|ठाउँ खोज्नुहोस्, GPS प्रयोग गर्नुहोस्, वा नक्सामा आफ्नो खेत थिच्नुहोस्।"></p>
+        </div>
+      </div>
+      <div class="row">
+        <button id="gps" type="button" data-i="Use my location|मेरो स्थान प्रयोग गर्नुहोस्"></button>
+        <label><span data-i="Search a place in Nepal|नेपालको ठाउँ खोज्नुहोस्"></span><input id="q" type="text" placeholder="Bharatpur" autocomplete="off"></label>
+        <button id="find" type="button" data-i="Search|खोज्नुहोस्"></button>
+      </div>
+      <div id="hits" class="row" aria-live="polite"></div>
+      <div class="map-wrap">
+        <div id="map" role="application" aria-labelledby="field-title" aria-describedby="map-caption"></div>
+        <p class="map-caption" id="map-caption" data-i="Tap the map to set your field location.|खेतको स्थान राख्न नक्सामा थिच्नुहोस्।"></p>
+      </div>
+      <div class="row coords">
+        <label><span data-i="Latitude|अक्षांश"></span><input id="lat" type="number" step="0.0001" value="27.6766"></label>
+        <label><span data-i="Longitude|देशान्तर"></span><input id="lon" type="number" step="0.0001" value="84.4322"></label>
+      </div>
+      <div class="field-options">
+        <label class="check"><input type="checkbox" id="irr" checked><span data-i="I can irrigate this field|यो खेतमा सिँचाइ गर्न सक्छु"></span></label>
+        <div class="row"><button class="primary" id="go" type="button" data-i="Analyse this field|यो खेत विश्लेषण गर्नुहोस्"></button></div>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="out" hidden>
+      <section class="panel">
+        <div class="section-head"><span class="step" aria-hidden="true">02</span><div><h2 data-i="Soil health|माटोको स्वास्थ्य"></h2><p class="section-sub" data-i="Mapped soil properties and field moisture estimates.|नक्सामा आधारित माटोका गुण र चिस्यानको अनुमान।"></p></div></div>
+        <div id="soil"></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><span class="step" aria-hidden="true">03</span><div><h2 data-i="Weather & climate|मौसम र जलवायु"></h2><p class="section-sub" data-i="Current conditions, forecast and long-term local patterns.|अहिलेको अवस्था, पूर्वानुमान र स्थानीय दीर्घकालीन ढाँचा।"></p></div></div>
+        <div id="weather"></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><span class="step" aria-hidden="true">04</span><div><h2 data-i="Crops suited to this field|यस खेतका लागि उपयुक्त बाली"></h2><p class="section-sub" data-i="Ranked by the weakest match across soil, season and elevation.|माटो, मौसम र उचाइको कमजोर पक्षका आधारमा क्रमबद्ध।"></p></div></div>
+        <div id="best"></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><span class="step" aria-hidden="true">05</span><div><h2 data-i="Check a crop|बाली जाँच्नुहोस्"></h2><p class="section-sub" data-i="See suitability factors and better-matched alternatives.|उपयुक्तताका कारण र राम्रो विकल्प हेर्नुहोस्।"></p></div></div>
+        <label class="crop-select"><span data-i="Select a crop|बाली छान्नुहोस्"></span><select id="crop"></select></label>
+        <div id="suit"></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><span class="step" aria-hidden="true">06</span><div><h2 data-i="Irrigation guidance|सिँचाइ सल्लाह"></h2><p class="section-sub" data-i="Should I water today?|आज पानी दिनुपर्छ?"></p></div></div>
+        <p class="note" data-i="Uses the selected crop, recent weather, forecast and your field observations.|छानिएको बाली, मौसम, पूर्वानुमान र खेतको अवस्थालाई आधार मान्छ।"></p>
+        <div class="row">
+          <label><span data-i="Planting date (optional, for harvest outlook)|रोपाइँ मिति (ऐच्छिक, कटानी अनुमानका लागि)"></span><input type="date" id="sown"></label>
+          <label><span data-i="Growth stage|बालीको अवस्था"></span><select id="stage"></select></label>
+          <label><span data-i="Last full irrigation (optional)|अन्तिम पटक राम्रो सिँचाइ (ऐच्छिक)"></span><input type="date" id="last"></label>
+          <label><span data-i="Squeeze soil from 15 cm deep|१५ से.मि. गहिराइको माटो निचोर्नुहोस्"></span><select id="feel"></select></label>
+        </div>
+        <div id="water"></div>
+      </section>
+    </div>
+  </main>
+  <footer id="foot"></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="crops.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
