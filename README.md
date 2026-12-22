@@ -95,4 +95,4 @@ github copilot, chatgpt, claude
 ## Data Refrences
 NARC, Open-meteo, Department of Hydrology and Meteorology(DHM), ISRIC SoilGrids, MET Norway, NASA Power, FAO irrigation water-management guidance, FAO post-harvest handling guidance
 # Quick links
-[Live Demo] · 
+[Live Demo](https://github.com/Zero-Aura/Smart-Agros.git)
